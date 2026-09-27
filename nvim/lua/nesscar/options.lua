@@ -81,3 +81,4 @@ opt.wrap = false -- Disable line wrap
 -- Fix markdown indentation settings
 vim.g.markdown_recommended_style = 0
 vim.g.markdown_recommended_style = 0
+vim.diagnostic.config({ virtual_text = false })

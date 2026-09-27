@@ -17,6 +17,7 @@ return {
   },
   opts = {
     history = true,
-    delete_check_events = "TextChanged",
+    delete_check_events = "TextChanged,InsertLeave",
+    region_check_events = "CursorMoved,CursorMovedI",
   },
 }

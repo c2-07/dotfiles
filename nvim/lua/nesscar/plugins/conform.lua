@@ -15,6 +15,7 @@ return {
       astro = { "prettier" },
       python = { "ruff_organize_imports", "ruff_format" },
       swift = { "swiftformat" },
+      dart = { "dart_format" },
     },
   },
 }

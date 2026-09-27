@@ -3,6 +3,12 @@ return {
   version = "1.*",
 
   opts = {
+    enabled = function()
+      return not vim.tbl_contains({ "DressingInput" }, vim.bo.filetype)
+        and vim.bo.buftype ~= "prompt"
+        and vim.b.completion ~= false
+    end,
+
     cmdline = { enabled = true },
     signature = { enabled = false },
 

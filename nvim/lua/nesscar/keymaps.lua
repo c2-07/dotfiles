@@ -44,9 +44,7 @@ end, { desc = "Signature Help" })
 map("n", "<leader>ca", function()
   vim.lsp.buf.code_action()
 end, { desc = "Code Action" })
-map("n", "<leader>ra", function()
-  vim.lsp.buf.rename()
-end, { desc = "Rename" })
+
 
 -- Diagnostics
 map("n", "<leader>d", function()
@@ -101,3 +99,11 @@ if vim.g.neovide then
   map("c", "<D-v>", "<C-r>+")
   map("i", "<D-v>", "<C-r>+")
 end
+
+-- Flutter
+map("n", "<leader>Fc", "<cmd>Telescope flutter commands<CR>", { desc = "Flutter Commands" })
+map("n", "<leader>Fd", "<cmd>FlutterDevices<CR>", { desc = "Flutter Devices" })
+map("n", "<leader>Fr", "<cmd>FlutterRun<CR>", { desc = "Flutter Run" })
+map("n", "<leader>Fq", "<cmd>FlutterQuit<CR>", { desc = "Flutter Quit" })
+map("n", "<leader>Fl", "<cmd>FlutterReload<CR>", { desc = "Flutter Reload" })
+map("n", "<leader>FL", "<cmd>FlutterRestart<CR>", { desc = "Flutter Restart" })

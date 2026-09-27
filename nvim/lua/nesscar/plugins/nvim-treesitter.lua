@@ -22,6 +22,7 @@ return {
       "toml",
       "astro",
       "swift",
+      "dart",
     },
     auto_install = true,
     highlight = { enable = true },

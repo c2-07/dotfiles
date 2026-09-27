@@ -6,7 +6,7 @@ return {
   keys = {
     {
       "s",
-      mode = { "n", "x", "o" },
+      mode = { "n", "o" },
       function()
         require("flash").jump()
       end,
@@ -14,7 +14,7 @@ return {
     },
     {
       "S",
-      mode = { "n", "x", "o" },
+      mode = { "n", "o" },
       function()
         require("flash").treesitter()
       end,
