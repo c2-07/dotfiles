@@ -32,7 +32,7 @@ return {
       trigger = {
         -- Trigger on . < ( {
         show_on_trigger_character = true,
-        -- show_on_blocked_trigger_characters = { " ", "\n", "\t" },
+        show_on_blocked_trigger_characters = { " ", "\n", "\t" },
       },
       documentation = {
         auto_show = true,
@@ -108,7 +108,7 @@ return {
       default = { "lsp", "path", "snippets", "buffer" },
     },
 
-    fuzzy = { implementation = "prefer_rust" },
+    fuzzy = { implementation = "prefer_rust_with_warning" },
   },
   opts_extend = { "sources.default" },
 }

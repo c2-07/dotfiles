@@ -159,6 +159,30 @@ function backup --argument file
     end
 end
 
+function ffcompress --description "Compress video with H.264"
+    if test (count $argv) -ne 1
+        echo "usage: ffcompress <video>"
+        return 1
+    end
+
+    set input $argv[1]
+
+    if not test -f "$input"
+        echo "file not found: $input"
+        return 1
+    end
+
+    set output (string replace -r '\.[^.]+$' '_compressed.mp4' "$input")
+
+    ffmpeg -i "$input" \
+        -c:v libx264 \
+        -crf 27 \
+        -preset slow \
+        -c:a aac \
+        -b:a 96k \
+        "$output"
+end
+
 function copy
     set count (count $argv)
 
