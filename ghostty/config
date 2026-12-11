@@ -22,7 +22,7 @@ window-width = 110
 window-height = 29
 
 macos-custom-icon = "~/dotfiles/ghostty/icons/ghostty-white.icns"
-macos-titlebar-style = "hidden"
+macos-titlebar-style = hidden
 macos-titlebar-proxy-icon = hidden
 macos-window-buttons = hidden
 macos-option-as-alt = true

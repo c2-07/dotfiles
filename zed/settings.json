@@ -20,7 +20,7 @@
     "show_branch_status_icon": true,
   },
   "edit_predictions": {
-    "provider": "copilot",
+    "provider": "none"
   },
   "collaboration_panel": {
     "dock": "right",
@@ -57,10 +57,10 @@
   },
   "base_keymap": "VSCode",
   "agent": {
-    "dock": "right",
+    "dock": "left",
     "default_model": {
-      "provider": "copilot_chat",
-      "model": "gpt-5-mini",
+      "provider": "google",
+      "model": "",
       "enable_thinking": false,
       "effort": "high",
     },

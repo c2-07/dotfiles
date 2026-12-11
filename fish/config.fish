@@ -123,7 +123,7 @@ alias reload="source ~/.config/fish/config.fish"
 alias fish_config="nvim ~/.config/fish/config.fish"
 
 if type -q eza
-    alias ls='eza -l --sort=name --git --group-directories-first --no-user --no-time'
+    alias ls='eza -l --sort=name --icons --git --group-directories-first --no-user --no-time'
     alias tree='eza --tree'
 else
     alias ls="ls -lah"
@@ -303,5 +303,7 @@ set -gx MANPATH $MANPATH (/usr/bin/manpath)
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 
-# Added by Antigravity IDE
-fish_add_path /Users/gourav/.antigravity-ide/antigravity-ide/bin
+function claude-flash
+env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="http://127.0.0.1:8080" ANTHROPIC_AUTH_TOKEN="test" ANTHROPIC_MODEL="claude-haiku-5-5" claude
+end
+fish_add_path /Users/gourav/.local/bin
