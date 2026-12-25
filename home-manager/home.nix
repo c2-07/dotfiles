@@ -18,7 +18,6 @@
     eza
     just
     fd
-    stow
     gh
     ripgrep
     zoxide
@@ -46,14 +45,15 @@
     gallery-dl
     mdcat
     yazi
-# git
+
+    # git
     delta
     git-filter-repo
     jujutsu
 
     # languages
     rustup
-    bear
+    # bear
     uv
 
     # utilities

@@ -56,7 +56,7 @@ set -gx PATH \
     ~/.local/bin \
     /opt/homebrew/bin \
     ~/.cargo/bin \
-    ~/.rustup/toolchains/stable-aarch64-apple-darwin/bin \
+    ~/.rustup/toolchains/nightly-aarch64-apple-darwin/bin \
     $PATH
 
 set -gx PATH (string split ':' $PATH | awk '!seen[$0]++')
@@ -303,7 +303,25 @@ set -gx MANPATH $MANPATH (/usr/bin/manpath)
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 
-function claude-flash
-env -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="http://127.0.0.1:8080" ANTHROPIC_AUTH_TOKEN="test" ANTHROPIC_MODEL="claude-haiku-5-5" claude
+# Added by Antigravity CLI installer
+set -gx PATH "/Users/gourav/.local/bin" $PATH
+
+# pnpm
+set -gx PNPM_HOME '/Users/gourav/Library/pnpm'
+if test "$PATH[1]" != "$PNPM_HOME/bin"
+  set -gx PATH "$PNPM_HOME/bin" $PATH
 end
-fish_add_path /Users/gourav/.local/bin
+# pnpm end
+
+# nvm
+set -gx NVM_DIR /Users/gourav/.nvm
+
+function nvm
+    if test -s /opt/homebrew/opt/nvm/nvm.sh
+        bass source /opt/homebrew/opt/nvm/nvm.sh --no-use ';' nvm $argv
+    else
+        echo "nvm not installed at /opt/homebrew/opt/nvm/nvm.sh"
+        return 1
+    end
+end
+# nvm end

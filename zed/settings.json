@@ -20,7 +20,7 @@
     "show_branch_status_icon": true,
   },
   "edit_predictions": {
-    "provider": "none"
+    "provider": "zed"
   },
   "collaboration_panel": {
     "dock": "right",
@@ -35,7 +35,7 @@
     "dock": "right",
   },
   "icon_theme": {
-    "mode": "system",
+    "mode": "dark",
     "light": "Zed (Default)",
     "dark": "Material Icon Theme",
   },
@@ -83,7 +83,7 @@
   "ui_font_size": 16.0,
   "buffer_font_size": 15.0,
   "theme": {
-    "mode": "system",
+    "mode": "dark",
     "light": "Ayu Light",
     "dark": "Fleet Dark",
   },

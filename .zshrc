@@ -121,3 +121,7 @@ command -v aria2c >/dev/null && {
 
 # Include macOS default man paths for Nix man
 export MANPATH="$MANPATH:$(/usr/bin/manpath)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/gourav/.local/bin:$PATH"
