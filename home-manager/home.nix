@@ -6,7 +6,7 @@
   home.username = "gourav";
   home.homeDirectory = "/Users/gourav";
 
-  home.stateVersion = "25.11";
+  home.stateVersion = "26.11";
   home.enableNixpkgsReleaseCheck = false;
 
   targets.darwin.copyApps.enable = false;
@@ -60,6 +60,7 @@
     parallel
 
     # shell
+    cloudflare-cli
     starship
   ];
 
