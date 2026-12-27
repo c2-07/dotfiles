@@ -31,6 +31,7 @@
     # dev
     fish
     neovim
+    neovide
     nodejs
     bun
     tmux
@@ -60,7 +61,6 @@
     parallel
 
     # shell
-    cloudflare-cli
     starship
   ];
 

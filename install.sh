@@ -51,6 +51,9 @@ link_file "$DOTFILES_DIR/.zshrc" "$HOME/.zshrc"
 # Tmux
 link_file "$DOTFILES_DIR/.tmux.conf" "$HOME/.tmux.conf"
 
+# Skim/fzf ignore rules (used by fish config)
+link_file "$DOTFILES_DIR/.skignore" "$HOME/.skignore"
+
 # --- XDG Config Dotfiles (Cross-Platform) ---
 # Most modern tools use ~/.config on both Linux and macOS
 

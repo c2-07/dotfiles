@@ -1,0 +1,15 @@
+# Ignore rules for skim/fzf file search (fd --ignore-file ~/.skignore)
+# Uses .gitignore syntax.
+
+# Dependencies
+node_modules/
+
+# VCS
+.git/
+
+# Build output / caches
+.next/
+dist/
+build/
+target/
+.direnv/

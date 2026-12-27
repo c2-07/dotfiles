@@ -115,7 +115,6 @@ end
 
 
 alias man="batman"
-alias cf="cfcli"
 alias neo="neovide --fork"
 alias fzf="sk"
 alias yz=yazi

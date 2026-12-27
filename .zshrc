@@ -72,6 +72,8 @@ export EDITOR=nvim
 export HOMEBREW_NO_ENV_HINTS=1
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 export CARGO_TARGET_DIR="$HOME/.cargo-target"
+# File search defaults: skip node_modules, .git, build dirs (shared with fish/skim)
+export FZF_DEFAULT_COMMAND="fd --type f --hidden --ignore-file $HOME/.skignore"
 # export RUSTFLAGS="-C linker=clang"
 export CFLAGS="-std=c99 -Wall"
 export CXXFLAGS="-Wall"

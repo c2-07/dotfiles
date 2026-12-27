@@ -12,6 +12,10 @@ return {
 
     vim.keymap.set("n", "<leader>gr", fff.refresh_git_status, { desc = "fff: Refresh Git" })
 
+    -- Excludes: fff has no ignore option in setup().
+    -- - Outside a git repo it already skips node_modules automatically.
+    -- - Inside a git repo it follows the project's .gitignore / .ignore
+    --   files, so add `node_modules/` to the project's .ignore if needed.
     -- FFF Setup
     fff.setup({
       -- Core

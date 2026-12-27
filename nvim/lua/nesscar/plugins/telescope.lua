@@ -77,6 +77,7 @@ return {
         -- Performance: Ignore folders at the Lua level
         file_ignore_patterns = {
           "node_modules/",
+          "%.next/",
           "%.git/",
           "dist/",
           "build/",
@@ -95,6 +96,8 @@ return {
           "--smart-case",
           "--hidden",
           "--glob=!.git/*",
+          "--glob=!**/node_modules/**",
+          "--glob=!**/.next/**",
         },
 
         mappings = {
@@ -112,7 +115,7 @@ return {
       pickers = {
         find_files = {
           -- Use fd for speed; excludes .git at binary level
-          find_command = { "fd", "--type", "f", "--strip-cwd-prefix", "--hidden", "--exclude", ".git" },
+          find_command = { "fd", "--type", "f", "--strip-cwd-prefix", "--hidden", "--exclude", ".git", "--exclude", "node_modules", "--exclude", ".next" },
           previewer = false,
           layout_config = { width = 0.6 },
         },
