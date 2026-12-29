@@ -20,6 +20,9 @@ full profile. Either switch also applies pending changes to the other group.
 To update both groups and Home Manager itself, run
 `nix flake update && home-manager switch --flake .#packages`.
 
+> `nix flake update` just updates the reference to the packages but doesn't update the 
+packages themselves solve run `home-manager switch --flake .#packages` to update it.
+
 ## Optional cleanup
 
 After verifying the new environment, run `nix-collect-garbage --delete-older-than 7d`
