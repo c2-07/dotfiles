@@ -1,1 +1,1 @@
-/nix/store/qklknx1b2q3bkvj1hkvriwa33ciy0m5z-home-manager-files/.config/direnv/lib/hm-nix-direnv.sh
+/nix/store/sjhckq2rm2kq4c5lzihb9yfls0hjjcq9-home-manager-files/.config/direnv/lib/hm-nix-direnv.sh

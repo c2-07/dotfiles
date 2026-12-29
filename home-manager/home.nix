@@ -1,8 +1,6 @@
 {
-  config,
-  pkgs,
-  ...
-}: {
+  imports = [./packages.nix ./languages.nix];
+
   home.username = "gourav";
   home.homeDirectory = "/Users/gourav";
 
@@ -11,63 +9,10 @@
 
   targets.darwin.copyApps.enable = false;
 
-  home.packages = with pkgs; [
-    # core
-    aria2
-    dust
-    eza
-    just
-    fd
-    gh
-    ripgrep
-    zoxide
-    glow
-    tealdeer
-    bat
-    bat-extras.batdiff
-    bat-extras.batgrep
-    bat-extras.batpipe
+  programs.home-manager.enable = true;       # Manage the Home Manager CLI
 
-    # dev
-    fish
-    neovim
-    neovide
-    nodejs
-    bun
-    tmux
-    hyperfine
-    silicon
-
-    # networking
-    iperf3
-
-    # media / files
-    ffmpeg
-    gallery-dl
-    mdcat
-    yazi
-
-    # git
-    delta
-    git-filter-repo
-    jujutsu
-
-    # languages
-    rustup
-    # bear
-    uv
-
-    # utilities
-    parallel
-
-    # shell
-    starship
-  ];
-
-  programs.home-manager.enable = true;
-
-  programs.direnv.enable = true;
-  programs.direnv.nix-direnv.enable = true;
+  programs.direnv.enable = true;             # Load project environments on directory changes
+  programs.direnv.nix-direnv.enable = true;  # Cache Nix development environments
 
   programs.fish.enable = false;
   programs.zsh.enable = false;

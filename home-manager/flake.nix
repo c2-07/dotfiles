@@ -2,30 +2,46 @@
   description = "Home Manager configuration";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    languages.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = {
-    nixpkgs,
-    home-manager,
-    ...
-  }: let
+  outputs = {nixpkgs, languages, home-manager, ...}: let
     system = "aarch64-darwin";
     pkgs = nixpkgs.legacyPackages.${system};
-  in {
-    homeConfigurations."gourav" = home-manager.lib.homeManagerConfiguration {
+    home = home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-
-      # the path to home.nix.
+      extraSpecialArgs.languagePkgs = languages.legacyPackages.${system};
       modules = [./home.nix];
+    };
 
-      # Optionally use extraSpecialArgs
-      # to pass through arguments to home.nix
+    update = group: input: {
+      type = "app";
+      program = toString (pkgs.writeShellScript "update-${group}" ''
+        set -eu
+        if [ "$#" -gt 0 ]; then
+          echo "Usage: nix run .#${group} (from the Home Manager directory)"
+          [ "$1" = "--help" ] && exit 0
+          exit 2
+        fi
+        nix flake update ${input}
+        exec home-manager switch --flake .#${group}
+      '');
+    };
+  in {
+    # Both selectors activate the full profile so neither group gets removed.
+    homeConfigurations = {
+      packages = home;
+      languages = home;
+    };
+
+    apps.${system} = {
+      packages = update "packages" "nixpkgs";
+      languages = update "languages" "languages";
     };
   };
 }
-

@@ -253,15 +253,29 @@ end
 
 if test (uname) = Darwin
     function develop --description "init nix flake + direnv"
-        set template devshell
-        set dir .
+        set -l template
+        set -l dir .
+        set -l repo "$HOME/dev/nix-templates"
 
         switch (count $argv)
+            case 0
+                set template devshell
             case 1
                 set template $argv[1]
             case 2
                 set dir $argv[1]
                 set template $argv[2]
+            case '*'
+                echo 'usage: develop [directory] [template | --web]' >&2
+                return 1
+        end
+
+        if test "$template" = --web
+            set template web
+        end
+        set -l source "github:c2-07/nix-templates#$template"
+        if test "$template" = web
+            set source "$repo#web"
         end
 
         if not test -d "$dir"
@@ -269,7 +283,7 @@ if test (uname) = Darwin
             return 1
         end
 
-        pushd "$dir" >/dev/null
+        pushd "$dir" >/dev/null; or return 1
 
         if test -e flake.nix
             echo "flake.nix already exists — aborting"
@@ -277,16 +291,27 @@ if test (uname) = Darwin
             return 1
         end
 
-        nix flake init -t github:c2-07/nix-templates#$template
+        if not nix flake init -t "$source"
+            popd >/dev/null
+            return 1
+        end
 
+        set -l result 0
         if not test -e .envrc
-            echo "use flake" > .envrc
-            direnv allow
+            if test "$template" = web
+                cp "$repo/templates/web.envrc" .envrc; or set result 1
+            else
+                echo "use flake" > .envrc; or set result 1
+            end
+            if test $result = 0
+                direnv allow; or set result 1
+            end
         else
             echo ".envrc already exists — not touching it"
         end
 
         popd >/dev/null
+        return $result
     end
 end
 
