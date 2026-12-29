@@ -29,7 +29,7 @@
           exit 2
         fi
         nix flake update ${input}
-        exec home-manager switch --flake .#${group}
+        exec home-manager switch --impure --flake .#${group}
       '');
     };
   in {

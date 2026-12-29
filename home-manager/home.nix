@@ -1,8 +1,9 @@
 {
   imports = [./packages.nix ./languages.nix];
 
-  home.username = "gourav";
-  home.homeDirectory = "/Users/gourav";
+  # Resolve the account on the Mac running the activation.
+  home.username = builtins.getEnv "USER";
+  home.homeDirectory = builtins.getEnv "HOME";
 
   home.stateVersion = "26.11";
   home.enableNixpkgsReleaseCheck = false;

@@ -1,15 +1,47 @@
-# ENV + PATH
+# Keep environment setup cheap for scripts and subshells.
+set -gx HOMEBREW_NO_ENV_HINTS 1
+set -gx CFLAGS "-std=c99 -Wall -Werror"
+set -gx VIRTUAL_ENV_DISABLE_PROMPT 1
+set -gx CARGO_TARGET_DIR "$HOME/.cargo-target"
+set -gx EDITOR nvim
+set -gx PNPM_HOME "$HOME/Library/pnpm"
+set -gx NVM_DIR "$HOME/.nvm"
 
-set -gx homebrew_no_env_hints 1
-set -gx cflags "-std=c99 -wall -werror"
-set -gx virtual_env_disable_prompt 1
-set -gx cargo_target_dir "$home/.cargo-target"
-set -gx editor nvim
-set -gx LOCALSTACK_AUTH_TOKEN "ls-lEWI6575-Zuku-5595-VIfe-raLomaFE7d09"
+if not set -q __ETC_PROFILE_NIX_SOURCED; and test -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+    source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+end
+if test -r ~/.orbstack/shell/init2.fish
+    source ~/.orbstack/shell/init2.fish
+end
 
-# Skim (sk)
-set -gx FZF "sk --ansi"
-set -gx SKIM_DEFAULT_COMMAND "fd --type f --hidden --ignore-file ~/.skignore"
+# Keep the first occurrence, including paths inherited from a project shell.
+begin
+    set -l paths
+    for dir in "$PNPM_HOME/bin" ~/.local/bin ~/.npm-global/bin /opt/homebrew/bin ~/.cargo/bin \
+            ~/.rustup/toolchains/nightly-aarch64-apple-darwin/bin $PATH \
+            ~/.opencode/bin ~/.antigravity/antigravity/bin
+        contains -- "$dir" $paths; or set -a paths "$dir"
+    end
+    set -gx PATH $paths
+end
+
+# An empty MANPATH component includes the system defaults.
+if set -q MANPATH; and not contains -- "" $MANPATH
+    set -gxa MANPATH ""
+end
+
+# Use the local Keychain unless the parent process supplied a token.
+if not set -q LOCALSTACK_AUTH_TOKEN; and type -q security
+    if set -l token (security find-generic-password -a "$USER" -s mazino.LOCALSTACK_AUTH_TOKEN -w 2>/dev/null)
+        set -gx LOCALSTACK_AUTH_TOKEN "$token"
+    end
+end
+
+# Skim (sk) or native fzf.
+set -gx FZF "fzf --ansi"
+type -q sk; and set -gx FZF "sk --ansi"
+set -gx SKIM_DEFAULT_COMMAND "fd --threads 4 --type f --hidden --ignore-file ~/.skignore"
+set -gx FZF_DEFAULT_COMMAND "$SKIM_DEFAULT_COMMAND"
 set -gx SKIM_DEFAULT_OPTIONS "--height=45% \
 --layout=reverse \
 --border=rounded \
@@ -18,7 +50,7 @@ set -gx SKIM_DEFAULT_OPTIONS "--height=45% \
 --pointer='▶' \
 --marker='✓' \
 --scrollbar='' \
---preview='if [ -d {} ]; then eza --tree --level=2 --color=always {}; else bat --style=numbers --color=always {}; fi' \
+--preview='if [ -d {} ]; then eza --tree --level=2 --color=always {}; else bat --line-range=:500 --style=numbers --color=always {}; fi' \
 --preview-window='right:55%,border-left' \
 --bind='ctrl-/:toggle-preview' \
 --bind='ctrl-u:preview-half-page-up' \
@@ -26,59 +58,115 @@ set -gx SKIM_DEFAULT_OPTIONS "--height=45% \
 --color='bg:-1,bg+:#32302f,fg:#ebdbb2,fg+:#fbf1c7,hl:#fabd2f,hl+:#fe8019,pointer:#83a598,marker:#b8bb26,prompt:#8ec07c,header:#928374'"
 
 
-# NEVER call npm here
-set -gx path ~/.npm-global/bin $path
+# The left prompt only needs status and mode. Render it without a subprocess.
+if status is-interactive; and type -q starship
+    set -gx STARSHIP_SHELL fish
+    function fish_mode_prompt
+    end
 
-function __safe_add_path
-    for p in $argv
-        if test -d $p
-            set -g path $p $path
+    function fish_prompt
+        set -l result $status
+        set -l color green
+        set -l arrow ➜
+        if test "$fish_bind_mode" = default; and contains -- "$fish_key_bindings" fish_vi_key_bindings fish_hybrid_key_bindings
+            set color blue
+            set arrow ❮
+        else if test $result -ne 0
+            set color red
+        end
+        printf '\n%s%s%s ' (set_color --bold $color) $arrow (set_color normal)
+    end
+
+    # Start one render per command. A repaint reuses the completed result.
+    function __right_reset --on-event fish_prompt --on-event fish_preexec --on-event fish_cancel --on-variable PWD
+        set -e __right_text
+        set -e __right_requested
+        if set -q __right_pid
+            set -g __right_obsolete 1
+        end
+    end
+
+    # Don't let a pending render trigger Fish's active-jobs exit warning.
+    function __right_drain
+        if set -q __right_pid
+            set -e __right_requested
+            set -g __right_obsolete 1
+            wait $__right_pid 2>/dev/null
+        end
+    end
+
+    function __right_before_job_control --on-event fish_preexec
+        if set -q __right_pid; and string match -qr '^\s*(exit|exec|jobs|fg|bg|wait|disown)(\s|$)' -- "$argv[1]"
+            __right_drain
+        end
+    end
+
+    function __right_exit
+        if test -z "$(commandline)"
+            __right_drain
+        end
+        commandline -f delete-or-exit
+    end
+
+    function __right_bind --on-event fish_prompt
+        functions -e __right_bind
+        if test "$DOTFILES_SYNC_PROMPT" != 1; and test "$(bind --preset ctrl-d 2>/dev/null)" = 'bind --preset ctrl-d delete-or-exit'
+            bind --preset ctrl-d __right_exit
+        end
+    end
+
+    function __right_cleanup --on-event fish_exit
+        if set -q __right_file[1]
+            command rm -f -- "$__right_file"
+        end
+    end
+
+    function fish_right_prompt
+        if set -q __right_text
+            printf %s "$__right_text"
+            return
+        end
+        set -g __right_requested 1
+        set -q __right_pid; and return
+
+        # Bypass Apple's Git launcher for prompt discovery only.
+        if test "$(command -s git)" = /usr/bin/git; and test -x /Library/Developer/CommandLineTools/usr/bin/git; and not set -q DEVELOPER_DIR
+            set -fx PATH /Library/Developer/CommandLineTools/usr/bin $PATH
+        end
+        if not set -q __right_file; and test "$DOTFILES_SYNC_PROMPT" != 1; and isatty stdin
+            set -g __right_file (mktemp -t fish-prompt 2>/dev/null)
+        end
+        if test "$DOTFILES_SYNC_PROMPT" = 1; or not set -q __right_file[1]; or not test -w "$__right_file"
+            command starship prompt --right --terminal-width="$COLUMNS"
+            return
+        end
+
+        # Leave the user's most recent background job available to $last_pid.
+        set -l previous_pid $last_pid
+        command starship prompt --right --terminal-width="$COLUMNS" </dev/null >"$__right_file" 2>/dev/null &
+        set -g __right_pid $last_pid
+        if set -q previous_pid[1]
+            set -g last_pid $previous_pid
+        else
+            set -eg last_pid
+        end
+        function __right_done --on-process-exit $__right_pid
+            functions -e __right_done
+            set -e __right_pid
+            if not set -q __right_obsolete
+                if test "$argv[3]" = 0
+                    read -z -g __right_text < "$__right_file"; or set -g DOTFILES_SYNC_PROMPT 1
+                else
+                    set -g DOTFILES_SYNC_PROMPT 1
+                end
+            end
+            set -e __right_obsolete
+            if set -q __right_requested
+                commandline -f repaint
+            end
         end
     end
 end
-
-function __safe_alias
-    if type -q $argv[2]
-        alias $argv[1]="$argv[2]"
-    end
-end
-
-
-# Binary Path (Slow)
-# __safe_add_path ~/.local/bin
-# __safe_add_path /opt/homebrew/bin
-# __safe_add_path ~/.rustup/toolchains/stable-aarch64-apple-darwin/bin
-
-
-# Binary Path (Fast)
-set -gx PATH \
-    ~/.npm-global/bin \
-    ~/.local/bin \
-    /opt/homebrew/bin \
-    ~/.cargo/bin \
-    ~/.rustup/toolchains/nightly-aarch64-apple-darwin/bin \
-    $PATH
-
-set -gx PATH (string split ':' $PATH | awk '!seen[$0]++')
-
-
-function __init_nix --on-event fish_postexec
-    functions -e __init_nix
-
-    if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-        source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-    end
-end
-
-
-function __init_starship --on-event fish_prompt
-    functions -e __init_starship
-
-    if type -q starship
-        starship init fish | source
-    end
-end
-
 
 function z
     functions -e z
@@ -114,9 +202,9 @@ function fish_greeting
 end
 
 
-alias man="batman"
+type -q batman; and alias man="batman"
 alias neo="neovide --fork"
-alias fzf="sk"
+type -q sk; and alias fzf="sk"
 alias yz=yazi
 alias vi=nvim
 alias reload="source ~/.config/fish/config.fish"
@@ -251,7 +339,7 @@ function r --description "compile and run source files"
     end
 end
 
-if test (uname) = Darwin
+if test -d /System/Library/CoreServices
     function develop --description "init nix flake + direnv"
         set -l template
         set -l dir .
@@ -315,32 +403,6 @@ if test (uname) = Darwin
     end
 end
 
-# Added by Antigravity
-fish_add_path /Users/gourav/.antigravity/antigravity/bin
-
-# opencode
-fish_add_path /Users/gourav/.opencode/bin
-
-# Include macOS default man paths for Nix man
-set -gx MANPATH $MANPATH (/usr/bin/manpath)
-
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-
-# Added by Antigravity CLI installer
-set -gx PATH "/Users/gourav/.local/bin" $PATH
-
-# pnpm
-set -gx PNPM_HOME '/Users/gourav/Library/pnpm'
-if test "$PATH[1]" != "$PNPM_HOME/bin"
-  set -gx PATH "$PNPM_HOME/bin" $PATH
-end
-# pnpm end
-
-# nvm
-set -gx NVM_DIR /Users/gourav/.nvm
-
 function nvm
     if test -s /opt/homebrew/opt/nvm/nvm.sh
         bass source /opt/homebrew/opt/nvm/nvm.sh --no-use ';' nvm $argv
@@ -349,4 +411,3 @@ function nvm
         return 1
     end
 end
-# nvm end

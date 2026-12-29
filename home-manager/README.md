@@ -14,14 +14,14 @@ Each command updates one nixpkgs pin in `flake.lock`. Both groups stay installed
 Rust and Python versions managed by rustup and uv are separate.
 
 To apply local edits without refreshing either pin, run
-`home-manager switch --flake .#packages`. The `#languages` selector builds the same
+`home-manager switch --impure --flake .#packages`. The `#languages` selector builds the same
 full profile. Either switch also applies pending changes to the other group.
 
 To update both groups and Home Manager itself, run
-`nix flake update && home-manager switch --flake .#packages`.
+`nix flake update && home-manager switch --impure --flake .#packages`.
 
 > `nix flake update` just updates the reference to the packages but doesn't update the 
-packages themselves solve run `home-manager switch --flake .#packages` to update it.
+packages themselves solve run `home-manager switch --impure --flake .#packages` to update it.
 
 ## Optional cleanup
 

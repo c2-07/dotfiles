@@ -1,8 +1,12 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Bound project detection in large directories. Keep Git status live.
+scan_timeout = 15
+command_timeout = 300
 add_newline = true
 
-format = """$character"""
+# Fallback for standard Starship init. Fish and Zsh draw this arrow natively.
+format = "$character"
 
 right_format = """$directory$hostname $nix_shell$rust$golang$nodejs$c$git_branch$git_status"""
 
@@ -66,8 +70,8 @@ style = "bold cyan"
 
 [nodejs]
 symbol = " "
-format = "[$symbol]($style) "
-style = "bold green"
+# A fixed color skips the Node version check for engine compatibility.
+format = "[$symbol](bold green) "
 
 [c]
 symbol = " "
